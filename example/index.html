@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>webhook-api example</title>
+<style>:root{color-scheme:light dark}body{font:1rem/1.5 system-ui,sans-serif;max-width:40rem;margin:1rem auto;padding:0 1rem}button,input{font:inherit;padding:.5rem .8rem;margin:.2rem}pre{border:1px solid #888;border-radius:.4rem;padding:.8rem;min-height:6rem;white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<h1>webhook-api</h1>
+<p>Make an order and watch the other system receive it. Set it offline to see a retry after 10 seconds.</p>
+<button id="order">New order</button><button id="toggle">Receiver is online</button>
+<pre id="log"></pre>
+<script>
+const $ = id => document.getElementById(id)
+async function show() {
+  const s = await (await fetch('/state')).json()
+  $('toggle').textContent = 'Receiver is ' + (s.online ? 'online' : 'offline')
+  $('log').textContent = (s.lines || []).join('\n')
+}
+$('order').onclick = () => fetch('/order', { method: 'POST' })
+$('toggle').onclick = () => fetch('/toggle', { method: 'POST' }).then(show)
+setInterval(show, 1000)
+show()
+</script>
